@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper Moon Books</title>
+<style>body{font:18px system-ui;background:#f5f2ea;color:#183b35;max-width:760px;margin:60px auto;padding:24px}h1{font-size:48px}article,form{padding:20px;background:white;border-radius:12px;margin:20px 0}label{display:block;margin:14px 0}input,select,button{font:inherit;padding:9px}button{background:#183b35;color:white;border:0;border-radius:5px}</style></head>
+<body><h1>Paper Moon Books</h1><p>Browse our shelves and request a book hold.</p>
+<article data-onetag-content><h2>Dune</h2><p>Science fiction · ₹450 · Book ID dune</p></article>
+<article data-onetag-content><h2>The Martian</h2><p>Science fiction · ₹350 · Book ID martian</p></article>
+<form id="reservation"><h2>Request a hold</h2><label>Book<select name="bookId" required><option value="dune">Dune</option><option value="martian">The Martian</option></select></label><label>Your name<input name="customerName" required maxlength="80"></label><button type="submit">Reserve book</button></form>
+<p id="result" role="status"></p><a href="../README.md">Developer instructions</a>
+<script>document.querySelector('form').addEventListener('submit',event=>{event.preventDefault();document.querySelector('#result').textContent='Demo hold recorded for '+new FormData(event.target).get('customerName')+'.';});</script>
+<script type="module" src="../src/onetag.js"></script></body></html>
