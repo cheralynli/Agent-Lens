@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stage 3 Test Harness — AgentLens UI & Consent Guard</title>
+</head>
+<body style="font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px;">
+  <h1>Stage 3: AgentLens UI Test Harness</h1>
+  <p>Use this standalone page to test your Chat Widget, AgentLens drawer, Settings, and Consent Guard modal.</p>
+
+  <button id="test-write" style="padding: 8px 14px; cursor: pointer;">
+    Simulate Write Action (Consent Guard)
+  </button>
+  <button id="test-peer" style="padding: 8px 14px; cursor: pointer; margin-left: 8px;">
+    Simulate Cross-Site Peer Call
+  </button>
+
+  <script type="module">
+    import { mountOneTagUI } from './src/role3-agentlens-ui/ui.js';
+
+    const mockManifest = {
+      spec_version: '0.3',
+      site_name: 'Indra Bookstore (Mock)',
+      networks: [{ name: 'indra_bookstore', front_man: 'indra_bookstore_front_agent', hocon: './network.json' }],
+      sly_data_policy: { default: 'deny' },
+    };
+
+    const mockNetwork = {
+      name: 'indra_bookstore',
+      front_man: 'indra_bookstore_front_agent',
+      agents: [{ name: 'indra_bookstore_front_agent', tools: [{ name: 'search_catalog', effect: 'read' }, { name: 'request_hold', effect: 'write' }] }],
+    };
+
+    let uiHooks = null;
+
+    const emit = (type, payload) => {
+      uiHooks?.appendLog({ timestamp: new Date().toISOString(), type, payload });
+    };
+
+    const mockRuntime = {
+      setLlmConfig: (cfg) => emit('llm_config_updated', { endpoint: cfg.endpoint, model: cfg.model, hasKey: !!cfg.apiKey }),
+      setSlyDataPolicy: (allow) => emit('sly_data_policy_updated', { allowCrossSite: allow }),
+      chat: async (text) => {
+        emit('user_message', { text });
+        if (text.toLowerCase().includes('hold')) {
+          const ok = await uiHooks.requestConsent({
+            title: 'Confirm Write Action',
+            description: 'Agent wants to submit "request_hold"',
+            details: { book: 'Dune', email: 'visitor@example.com' },
+          });
+          emit(ok ? 'action_executed' : 'consent_denied', { action: 'request_hold' });
+          return { reply: ok ? 'Hold submitted for Dune!' : 'Action cancelled by user.' };
+        }
+        emit('action_executed', { action: 'search_catalog', effect: 'read' });
+        return { reply: 'Found "Dune" (₹399). Try typing "hold" to test Consent Guard.' };
+      },
+    };
+
+    uiHooks = mountOneTagUI({
+      runtime: mockRuntime,
+      manifest: mockManifest,
+      network: mockNetwork,
+      onDownload: (name, data) => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+      },
+    });
+
+    document.getElementById('test-write').onclick = async () => {
+      const ok = await uiHooks.requestConsent({
+        title: 'Confirm Write Action',
+        description: 'Agent wants to run "request_hold"',
+        details: { book: 'Foundation', email: 'user@example.com' },
+      });
+      emit(ok ? 'action_executed' : 'consent_denied', { action: 'request_hold' });
+    };
+
+    document.getElementById('test-peer').onclick = async () => {
+      const ok = await uiHooks.requestConsent({
+        title: 'Allow Cross-Site Agent?',
+        description: 'Load peer manifest from https://peer.example/agent-manifest.json',
+        details: { sly_data: 'denied (default)' },
+      });
+      emit(ok ? 'peer_loaded' : 'consent_denied', { peer: 'https://peer.example/agent-manifest.json' });
+    };
+  </script>
+</body>
+</html>
