@@ -2,21 +2,645 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Stage 3 Test Harness — AgentLens UI & Consent Guard</title>
-</head>
-<body style="font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px;">
-  <h1>Stage 3: AgentLens UI Test Harness</h1>
-  <p>Use this standalone page to test your Chat Widget, AgentLens drawer, Settings, and Consent Guard modal.</p>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentLens UI Playground</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-dark: #0f172a;
+      --surface-dark-2: #1e293b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --font-sans: "Inter", "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
 
-  <button id="test-write" style="padding: 8px 14px; cursor: pointer;">
-    Simulate Write Action (Consent Guard)
-  </button>
-  <button id="test-peer" style="padding: 8px 14px; cursor: pointer; margin-left: 8px;">
-    Simulate Cross-Site Peer Call
-  </button>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 108px;
+    }
+
+    /* Top Console Bar */
+    .topbar {
+      background: var(--surface-dark);
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #93c5fd;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding-left: 10px;
+      border-left: 1px solid #334155;
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .top-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid #2563eb;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease;
+    }
+    .top-btn:hover { background: #2563eb; }
+    .top-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px 92px;
+    }
+
+    .hero-strip {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 2px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    /* Two-column grid */
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .card-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-subtle);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Trigger Rows */
+    .trigger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .trigger-row:last-child { border-bottom: none; }
+
+    .trigger-info {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .trigger-title {
+      margin: 0 0 3px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .trigger-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .badge.write {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+    }
+    .badge.read {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+    }
+    .badge.ok {
+      color: var(--success);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-width: 176px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: #94a3b8; }
+    .btn:active { background: #e2e8f0; transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn.danger {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+    }
+    .btn.danger:hover { background: #fee2e2; border-color: #fca5a5; }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--accent-soft); }
+    .btn-ghost:disabled { color: var(--muted); opacity: 0.5; cursor: not-allowed; }
+
+    /* Live Event Stream */
+    .stream {
+      min-height: 220px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--surface-dark);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stream-empty {
+      padding: 28px 18px;
+      text-align: center;
+      color: #94a3b8;
+      margin: auto 0;
+    }
+
+    .stream-row {
+      padding: 9px 14px;
+      border-bottom: 1px solid #1e293b;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 10px;
+      align-items: start;
+      word-break: break-word;
+    }
+    .stream-row:last-child { border-bottom: none; }
+    .stream-time { color: #64748b; font-variant-numeric: tabular-nums; }
+    .stream-type { color: #93c5fd; font-weight: 600; margin-right: 6px; }
+    .stream-type.denied { color: #fca5a5; }
+    .stream-payload { color: #cbd5e1; }
+
+    /* Right Column Cards */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kv-box {
+      padding: 12px 18px;
+      background: transparent;
+    }
+    .kv-box + .kv-box {
+      border-left: 1px solid var(--border);
+    }
+    .kv-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kv-val {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-wrap {
+      padding: 12px 18px 16px;
+    }
+    .status-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .status {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      word-break: break-word;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+    .status[data-outcome="approved"] {
+      border-color: var(--success-border);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .status[data-outcome="approved"] .status-dot { background: var(--success); }
+    .status[data-outcome="denied"] {
+      border-color: var(--danger-border);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .status[data-outcome="denied"] .status-dot { background: var(--danger); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    .tool-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .tool-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .tool-item:first-child { border-top: none; }
+    .tool-name {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .snippet-body {
+      padding: 12px 18px 16px;
+    }
+    .code-block {
+      margin: 0;
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: var(--surface-dark);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .workspace { padding: 16px 12px 92px; }
+      .topbar-inner { padding: 10px 12px; }
+      .brand-sub { display: none; }
+      .trigger-info { min-width: 0; }
+      .btn { width: 100%; min-width: 0; }
+      .kv-grid { grid-template-columns: 1fr; }
+      .kv-box + .kv-box { border-left: none; border-top: 1px solid var(--border); }
+      .code-block { white-space: pre-wrap; word-break: break-word; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </span>
+        <span>OneTag + AgentLens</span>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="top-pill" id="top-event-count">0 events</span>
+        <button class="top-btn" id="open-drawer-btn" type="button">
+          Open AgentLens
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="hero-strip">
+      <div>
+        <h1>AgentLens UI Playground</h1>
+        <p class="subtitle">
+          Interactive console for testing the Shadow DOM chat widget, live manifest inspector, BYO LLM settings, and Consent Guard confirmation modal.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Left Column -->
+      <div class="col">
+        <section class="card" aria-labelledby="triggers-title">
+          <div class="card-head">
+            <h2 class="card-title" id="triggers-title">Interactive Scenarios</h2>
+            <span class="card-meta">3 flows</span>
+          </div>
+
+          <div class="trigger-row">
+            <div class="trigger-info">
+              <p class="trigger-title">
+                Write Action Consent
+                <span class="badge write">write</span>
+              </p>
+              <p class="trigger-desc">Destructive styling with focus defaulting to Deny.</p>
+            </div>
+            <button id="test-write" class="btn danger" type="button">Simulate Write Action</button>
+          </div>
+
+          <div class="trigger-row">
+            <div class="trigger-info">
+              <p class="trigger-title">
+                Cross-Site Peer Request
+                <span class="badge read">read</span>
+              </p>
+              <p class="trigger-desc">Prompts before loading an external manifest (sly_data denied).</p>
+            </div>
+            <button id="test-peer" class="btn" type="button">Simulate Peer Call</button>
+          </div>
+
+          <div class="trigger-row">
+            <div class="trigger-info">
+              <p class="trigger-title">
+                Widget Chat Flow
+                <span class="badge ok">live</span>
+              </p>
+              <p class="trigger-desc">Opens the drawer and sends a sample hold request.</p>
+            </div>
+            <button id="test-chat" class="btn primary" type="button">Run Chat Demo</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="stream-title">
+          <div class="card-head">
+            <h2 class="card-title" id="stream-title">Live Event Stream</h2>
+            <button id="clear-stream" class="btn-ghost" type="button" disabled>Clear</button>
+          </div>
+          <div class="stream" id="event-stream" role="log" aria-live="polite">
+            <div class="stream-empty" id="stream-empty">Waiting for events. Trigger a scenario or use the widget.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column -->
+      <div class="col">
+        <section class="card" aria-labelledby="trust-title">
+          <div class="card-head">
+            <h2 class="card-title" id="trust-title">Trust Boundary Status</h2>
+            <span class="badge ok">enforced</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-box">
+              <div class="kv-label">sly_data Policy</div>
+              <div class="kv-val" id="policy-readout">DENY (default)</div>
+            </div>
+            <div class="kv-box">
+              <div class="kv-label">Consent Guard</div>
+              <div class="kv-val">Required</div>
+            </div>
+          </div>
+          <div class="status-wrap">
+            <div class="status-label">Last Consent Outcome</div>
+            <div id="test-status" class="status" role="status" aria-live="polite" data-outcome="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="test-status-text">No consent flow tested yet.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="actions-title">
+          <div class="card-head">
+            <h2 class="card-title" id="actions-title">Mock Site Actions</h2>
+            <span class="card-meta">indra_bookstore</span>
+          </div>
+          <ul class="tool-list">
+            <li class="tool-item">
+              <span class="tool-name">search_catalog</span>
+              <span class="badge read">read</span>
+            </li>
+            <li class="tool-item">
+              <span class="tool-name">request_hold</span>
+              <span class="badge write">write</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="embed-title">
+          <div class="card-head">
+            <h2 class="card-title" id="embed-title">Drop-in Snippet</h2>
+            <button id="copy-snippet" class="btn-ghost" type="button">Copy</button>
+          </div>
+          <div class="snippet-body">
+            <pre class="code-block" id="embed-code">&lt;script type="module" src="./src/onetag.js"&gt;&lt;/script&gt;</pre>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
 
   <script type="module">
-    import { mountOneTagUI } from './src/role3-agentlens-ui/ui.js';
+    import { mountOneTagUI } from './src/role3-agentlens-ui/ui.js?v=4';
 
     const mockManifest = {
       spec_version: '0.3',
@@ -31,24 +655,80 @@
       agents: [{ name: 'indra_bookstore_front_agent', tools: [{ name: 'search_catalog', effect: 'read' }, { name: 'request_hold', effect: 'write' }] }],
     };
 
+    const statusEl = document.getElementById('test-status');
+    const statusTextEl = document.getElementById('test-status-text');
+    const streamEl = document.getElementById('event-stream');
+    const streamEmptyEl = document.getElementById('stream-empty');
+    const clearStreamBtn = document.getElementById('clear-stream');
+    const topEventCount = document.getElementById('top-event-count');
+    const policyReadout = document.getElementById('policy-readout');
+    let eventCount = 0;
+
+    const setStatus = (outcome, message) => {
+      statusEl.dataset.outcome = outcome;
+      statusTextEl.textContent = message;
+    };
+
+    const mirrorEvent = (evt) => {
+      eventCount++;
+      topEventCount.textContent = `${eventCount} ${eventCount === 1 ? 'event' : 'events'}`;
+      streamEmptyEl.hidden = true;
+      clearStreamBtn.disabled = false;
+
+      const row = document.createElement('div');
+      row.className = 'stream-row';
+
+      const time = document.createElement('span');
+      time.className = 'stream-time';
+      time.textContent = evt.timestamp.slice(11, 19);
+
+      const body = document.createElement('div');
+      const typeSpan = document.createElement('span');
+      typeSpan.className = `stream-type${evt.type.includes('denied') ? ' denied' : ''}`;
+      typeSpan.textContent = evt.type;
+
+      const payloadSpan = document.createElement('span');
+      payloadSpan.className = 'stream-payload';
+      payloadSpan.textContent = JSON.stringify(evt.payload);
+
+      body.append(typeSpan, payloadSpan);
+      row.append(time, body);
+      streamEl.prepend(row);
+    };
+
+    clearStreamBtn.onclick = () => {
+      streamEl.querySelectorAll('.stream-row').forEach((r) => r.remove());
+      streamEmptyEl.hidden = false;
+      clearStreamBtn.disabled = true;
+      eventCount = 0;
+      topEventCount.textContent = '0 events';
+    };
+
     let uiHooks = null;
 
     const emit = (type, payload) => {
-      uiHooks?.appendLog({ timestamp: new Date().toISOString(), type, payload });
+      const evt = { timestamp: new Date().toISOString(), type, payload };
+      uiHooks?.appendLog(evt);
+      mirrorEvent(evt);
     };
 
     const mockRuntime = {
       setLlmConfig: (cfg) => emit('llm_config_updated', { endpoint: cfg.endpoint, model: cfg.model, hasKey: !!cfg.apiKey }),
-      setSlyDataPolicy: (allow) => emit('sly_data_policy_updated', { allowCrossSite: allow }),
+      setSlyDataPolicy: (allow) => {
+        policyReadout.textContent = allow ? 'ALLOW (peer)' : 'DENY (default)';
+        emit('sly_data_policy_updated', { allowCrossSite: allow });
+      },
       chat: async (text) => {
         emit('user_message', { text });
         if (text.toLowerCase().includes('hold')) {
           const ok = await uiHooks.requestConsent({
             title: 'Confirm Write Action',
             description: 'Agent wants to submit "request_hold"',
+            effect: 'write',
             details: { book: 'Dune', email: 'visitor@example.com' },
           });
           emit(ok ? 'action_executed' : 'consent_denied', { action: 'request_hold' });
+          setStatus(ok ? 'approved' : 'denied', ok ? 'Approved: write action "request_hold" submitted.' : 'Denied: write action "request_hold" was cancelled.');
           return { reply: ok ? 'Hold submitted for Dune!' : 'Action cancelled by user.' };
         }
         emit('action_executed', { action: 'search_catalog', effect: 'read' });
@@ -62,29 +742,65 @@
       network: mockNetwork,
       onDownload: (name, data) => {
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = name;
         a.click();
+        URL.revokeObjectURL(url);
       },
     });
+
+    const openDrawer = () => {
+      const s = document.getElementById('onetag-root')?.shadowRoot;
+      const panel = s?.getElementById('panel');
+      if (panel && !panel.classList.contains('open')) {
+        s.getElementById('toggle-btn').click();
+      }
+    };
+
+    document.getElementById('open-drawer-btn').onclick = openDrawer;
+
+    document.getElementById('test-chat').onclick = () => {
+      openDrawer();
+      const s = document.getElementById('onetag-root')?.shadowRoot;
+      s.getElementById('tab-btn-chat').click();
+      s.getElementById('chat-input').value = 'find Dune and request a hold';
+      s.getElementById('chat-input-row').dispatchEvent(new Event('submit', { cancelable: true }));
+    };
 
     document.getElementById('test-write').onclick = async () => {
       const ok = await uiHooks.requestConsent({
         title: 'Confirm Write Action',
         description: 'Agent wants to run "request_hold"',
+        effect: 'write',
         details: { book: 'Foundation', email: 'user@example.com' },
       });
       emit(ok ? 'action_executed' : 'consent_denied', { action: 'request_hold' });
+      setStatus(ok ? 'approved' : 'denied', ok ? 'Approved: write action "request_hold" executed.' : 'Denied: write action "request_hold" blocked.');
     };
 
     document.getElementById('test-peer').onclick = async () => {
       const ok = await uiHooks.requestConsent({
         title: 'Allow Cross-Site Agent?',
         description: 'Load peer manifest from https://peer.example/agent-manifest.json',
+        effect: 'read',
         details: { sly_data: 'denied (default)' },
       });
       emit(ok ? 'peer_loaded' : 'consent_denied', { peer: 'https://peer.example/agent-manifest.json' });
+      setStatus(ok ? 'approved' : 'denied', ok ? 'Approved: cross-site peer manifest loaded.' : 'Denied: cross-site peer call blocked.');
+    };
+
+    document.getElementById('copy-snippet').onclick = async (e) => {
+      const btn = e.currentTarget;
+      const code = document.getElementById('embed-code').textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      } catch {
+        btn.textContent = 'Select manually';
+      }
     };
   </script>
 </body>
