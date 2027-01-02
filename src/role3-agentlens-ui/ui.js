@@ -19,27 +19,27 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
     <style>
       :host {
         --ot-bg: #ffffff;
-        --ot-surface: #f8fafc;
-        --ot-surface-alt: #f1f5f9;
-        --ot-border: #e4e7ec;
-        --ot-border-strong: #d0d5dd;
-        --ot-text: #0f172a;
-        --ot-text-secondary: #334155;
-        --ot-muted: #526071;
-        --ot-accent: #1d4ed8;
-        --ot-accent-hover: #1e40af;
-        --ot-accent-soft: #eff6ff;
-        --ot-accent-border: #bfdbfe;
-        --ot-danger: #b91c1c;
-        --ot-danger-hover: #991b1b;
-        --ot-danger-soft: #fef2f2;
-        --ot-danger-border: #fecaca;
-        --ot-success: #15803d;
-        --ot-radius: 8px;
-        --ot-shadow: 0 2px 6px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.08);
-        --ot-shadow-panel: 0 12px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
-        --ot-font-sans: "Inter", "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        --ot-font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --ot-surface: #fafaf9;
+        --ot-surface-alt: #f6f6f4;
+        --ot-border: #e5e5e2;
+        --ot-border-strong: #d4d4ce;
+        --ot-text: #18181b;
+        --ot-text-secondary: #3f3f46;
+        --ot-muted: #626269;
+        --ot-accent: #0f766e;
+        --ot-accent-hover: #115e59;
+        --ot-accent-soft: #f0fdfa;
+        --ot-accent-border: #99f6e4;
+        --ot-danger: #b42318;
+        --ot-danger-hover: #912018;
+        --ot-danger-soft: #fef3f2;
+        --ot-danger-border: #fecdca;
+        --ot-success: #166534;
+        --ot-radius: 6px;
+        --ot-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        --ot-shadow-panel: 0 4px 16px rgba(0, 0, 0, 0.1);
+        --ot-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --ot-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-family: var(--ot-font-sans);
         font-size: 14px;
         color: var(--ot-text);
@@ -56,11 +56,11 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: var(--ot-text);
-        color: #ffffff;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 10px;
-        padding: 10px 14px;
+        background: #141413;
+        color: #f4f4f5;
+        border: 1px solid #272725;
+        border-radius: 8px;
+        padding: 9px 13px;
         font-family: var(--ot-font-sans);
         font-size: 13px;
         font-weight: 600;
@@ -69,8 +69,8 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         box-shadow: var(--ot-shadow);
         transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease, transform 80ms ease;
       }
-      .fab:hover { background: #1e293b; border-color: rgba(255, 255, 255, 0.24); }
-      .fab:active { background: #020617; transform: scale(0.98); }
+      .fab:hover { background: #222220; border-color: #383834; }
+      .fab:active { background: #0c0c0b; transform: scale(0.98); }
       .fab:focus-visible { outline: 2px solid var(--ot-accent); outline-offset: 2px; }
       .fab:disabled { opacity: 0.55; cursor: not-allowed; }
       .fab-icon {
@@ -79,22 +79,22 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         justify-content: center;
         width: 20px;
         height: 20px;
-        border-radius: 5px;
-        background: rgba(59, 130, 246, 0.18);
-        border: 1px solid rgba(147, 197, 253, 0.3);
-        color: #93c5fd;
+        border-radius: 4px;
+        background: #222220;
+        border: 1px solid #383834;
+        color: #e4e4e7;
         flex-shrink: 0;
       }
 
       .panel {
         position: fixed;
-        bottom: 72px;
+        bottom: 68px;
         right: 12px;
         width: min(380px, calc(100vw - 24px));
-        max-height: min(560px, calc(100dvh - 88px));
+        max-height: min(560px, calc(100dvh - 84px));
         background: var(--ot-bg);
         border: 1px solid var(--ot-border-strong);
-        border-radius: 12px;
+        border-radius: 8px;
         box-shadow: var(--ot-shadow-panel);
         display: flex;
         flex-direction: column;
@@ -116,16 +116,16 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       }
 
       .header {
-        background: var(--ot-text);
-        color: #ffffff;
-        padding: 11px 12px 11px 14px;
+        background: #141413;
+        color: #f4f4f5;
+        padding: 10px 12px 10px 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
         font-size: 13px;
         flex-shrink: 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid #272725;
       }
       .header-title {
         font-weight: 600;
@@ -137,15 +137,15 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       }
       .header-icon {
         display: inline-flex;
-        color: #93c5fd;
+        color: #e4e4e7;
         flex-shrink: 0;
       }
       .header-meta {
         font-family: var(--ot-font-mono);
         font-size: 11px;
-        color: #cbd5e1;
-        background: rgba(255, 255, 255, 0.09);
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #d4d4d8;
+        background: #222220;
+        border: 1px solid #383834;
         border-radius: 4px;
         padding: 2px 6px;
         font-weight: 500;
@@ -154,9 +154,9 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       }
       .close-btn {
         background: transparent;
-        color: #cbd5e1;
+        color: #d4d4d8;
         border: 1px solid transparent;
-        border-radius: 6px;
+        border-radius: 5px;
         width: 28px;
         height: 28px;
         display: inline-flex;
@@ -168,9 +168,9 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         flex-shrink: 0;
         transition: background-color 120ms ease, color 120ms ease;
       }
-      .close-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
-      .close-btn:active { background: rgba(255, 255, 255, 0.2); }
-      .close-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+      .close-btn:hover { background: #272725; color: #ffffff; }
+      .close-btn:active { background: #383834; }
+      .close-btn:focus-visible { outline: 2px solid #5eead4; outline-offset: 1px; }
 
       .tabs {
         display: flex;
@@ -190,11 +190,11 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         font-family: var(--ot-font-sans);
         font-size: 12.5px;
         font-weight: 600;
-        color: #4b5563;
+        color: var(--ot-muted);
         transition: color 120ms ease, background-color 120ms ease;
       }
       .tab:hover { color: var(--ot-text); background: var(--ot-surface-alt); }
-      .tab:active { background: #e2e8f0; }
+      .tab:active { background: var(--ot-border); }
       .tab:focus-visible { outline: 2px solid var(--ot-accent); outline-offset: -2px; border-radius: 4px; }
       .tab.active {
         color: var(--ot-accent);
@@ -287,8 +287,8 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         background: var(--ot-bg);
         transition: border-color 120ms ease;
       }
-      .input-row input::placeholder { color: #64748b; }
-      .input-row input:hover:not(:disabled) { border-color: #98a2b3; }
+      .input-row input::placeholder { color: var(--ot-muted); }
+      .input-row input:hover:not(:disabled) { border-color: #a1a1aa; }
       .input-row input:focus-visible {
         outline: 2px solid var(--ot-accent);
         outline-offset: 1px;
@@ -318,7 +318,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         transition: background-color 120ms ease, border-color 120ms ease, opacity 120ms ease, transform 80ms ease;
       }
       .btn:hover:not(:disabled) { background: var(--ot-accent-hover); }
-      .btn:active:not(:disabled) { background: #1e3a8a; transform: scale(0.98); }
+      .btn:active:not(:disabled) { background: #134e4a; transform: scale(0.98); }
       .btn:focus-visible { outline: 2px solid var(--ot-accent); outline-offset: 2px; }
       .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -327,7 +327,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         color: var(--ot-text);
         border: 1px solid var(--ot-border-strong);
       }
-      .btn.secondary:hover:not(:disabled) { background: var(--ot-surface); border-color: #98a2b3; }
+      .btn.secondary:hover:not(:disabled) { background: var(--ot-surface); border-color: #a1a1aa; }
       .btn.secondary:active:not(:disabled) { background: var(--ot-surface-alt); }
 
       .btn.danger {
@@ -434,26 +434,24 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         font-weight: 500;
         word-break: break-word;
       }
-      .badge {
+      .action-effect {
         font-family: var(--ot-font-mono);
-        font-size: 10px;
-        font-weight: 600;
-        padding: 2px 6px;
-        border-radius: 4px;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--ot-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
         flex-shrink: 0;
       }
-      .badge.read {
-        background: var(--ot-accent-soft);
-        color: var(--ot-accent);
-        border: 1px solid var(--ot-accent-border);
+      .effect-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
       }
-      .badge.write {
-        background: var(--ot-danger-soft);
-        color: var(--ot-danger);
-        border: 1px solid var(--ot-danger-border);
-      }
+      .effect-dot.read { background: #71717a; }
+      .effect-dot.write { background: var(--ot-danger); }
 
       .logs-container {
         max-height: 150px;
@@ -519,8 +517,8 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         background: var(--ot-bg);
         transition: border-color 120ms ease;
       }
-      .field::placeholder { color: #64748b; }
-      .field:hover:not(:disabled) { border-color: #98a2b3; }
+      .field::placeholder { color: var(--ot-muted); }
+      .field:hover:not(:disabled) { border-color: #a1a1aa; }
       .field:focus-visible {
         outline: 2px solid var(--ot-accent);
         outline-offset: 1px;
@@ -558,7 +556,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         position: fixed;
         inset: 0;
         padding: 16px;
-        background: rgba(15, 23, 42, 0.48);
+        background: rgba(20, 20, 19, 0.45);
         z-index: 10000;
         display: flex;
         align-items: center;
@@ -576,7 +574,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       .modal {
         background: var(--ot-bg);
         border: 1px solid var(--ot-border-strong);
-        border-radius: 12px;
+        border-radius: 8px;
         width: min(380px, calc(100vw - 32px));
         max-height: calc(100dvh - 48px);
         overflow-y: auto;
@@ -587,35 +585,23 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       }
       .modal-backdrop.open .modal { transform: scale(1); }
       .modal-head {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 16px 18px 12px;
+        display: block;
+        padding: 14px 16px 12px;
         border-bottom: 1px solid var(--ot-border);
+        border-left: 3px solid var(--ot-accent);
       }
-      .modal-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        background: var(--ot-accent-soft);
-        color: var(--ot-accent);
-        border: 1px solid var(--ot-accent-border);
-      }
-      .modal-icon.danger {
-        background: var(--ot-danger-soft);
-        color: var(--ot-danger);
-        border-color: var(--ot-danger-border);
+      .modal-head.danger {
+        border-left-color: var(--ot-danger);
       }
       .modal-title {
-        margin: 0 0 2px;
-        font-size: 15px;
+        margin: 0 0 3px;
+        font-size: 14.5px;
         font-weight: 650;
         letter-spacing: -0.015em;
         color: var(--ot-text);
+      }
+      .modal-head.danger .modal-title {
+        color: var(--ot-danger);
       }
       .modal-desc {
         font-size: 13px;
@@ -664,9 +650,12 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
 
     <button class="fab" id="toggle-btn" type="button" aria-expanded="false" aria-controls="panel">
       <span class="fab-icon" aria-hidden="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"></circle>
-          <circle cx="12" cy="12" r="3"></circle>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9V5a1 1 0 0 1 1-1h4"></path>
+          <path d="M20 9V5a1 1 0 0 0-1-1h-4"></path>
+          <path d="M4 15v4a1 1 0 0 0 1 1h4"></path>
+          <path d="M20 15v4a1 1 0 0 1-1 1h-4"></path>
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"></circle>
         </svg>
       </span>
       <span>OneTag + AgentLens</span>
@@ -676,9 +665,12 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       <div class="header">
         <div class="header-title">
           <span class="header-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"></circle>
-              <circle cx="12" cy="12" r="3"></circle>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9V5a1 1 0 0 1 1-1h4"></path>
+              <path d="M20 9V5a1 1 0 0 0-1-1h-4"></path>
+              <path d="M4 15v4a1 1 0 0 0 1 1h4"></path>
+              <path d="M20 15v4a1 1 0 0 1-1 1h-4"></path>
+              <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"></circle>
             </svg>
           </span>
           <span id="panel-title">OneTag + AgentLens</span>
@@ -754,7 +746,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
         <input class="field" id="llm-model" value="gpt-4o-mini" />
         <label class="field-label" for="llm-key">API Key (BYOK, optional for demo)</label>
         <input class="field" id="llm-key" type="password" placeholder="sk-..." />
-        <p class="field-helper">Optional — leave blank to use the local demo runtime.</p>
+        <p class="field-helper">Optional. Leave blank to use the local demo runtime.</p>
         <div class="save-row">
           <button class="btn" id="save-settings" type="button">Save Settings</button>
           <span class="feedback" id="settings-feedback" role="status" aria-live="polite"></span>
@@ -769,16 +761,9 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
 
     <div class="modal-backdrop" id="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title" aria-describedby="consent-desc">
       <div class="modal">
-        <div class="modal-head">
-          <span class="modal-icon" id="consent-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-          </span>
-          <div>
-            <h3 class="modal-title" id="consent-title">Confirm Action</h3>
-            <p class="modal-desc" id="consent-desc"></p>
-          </div>
+        <div class="modal-head" id="consent-head">
+          <h3 class="modal-title" id="consent-title">Confirm Action</h3>
+          <p class="modal-desc" id="consent-desc"></p>
         </div>
         <div class="modal-body">
           <p class="modal-payload-label">Payload Details</p>
@@ -862,11 +847,14 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       nameSpan.className = 'action-name';
       nameSpan.textContent = tool.name || 'unnamed_action';
 
-      const badge = document.createElement('span');
-      badge.className = `badge ${effect}`;
-      badge.textContent = effect;
+      const effectSpan = document.createElement('span');
+      effectSpan.className = 'action-effect';
+      const dot = document.createElement('span');
+      dot.className = `effect-dot ${effect}`;
+      dot.setAttribute('aria-hidden', 'true');
+      effectSpan.append(dot, document.createTextNode(effect));
 
-      li.append(nameSpan, badge);
+      li.append(nameSpan, effectSpan);
       actionListEl.appendChild(li);
     });
   }
@@ -981,7 +969,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
 
   // Consent Guard modal with focus trap, Escape handling, and focus restoration
   const modal = shadow.getElementById('consent-modal');
-  const consentIconEl = shadow.getElementById('consent-icon');
+  const consentHeadEl = shadow.getElementById('consent-head');
   const consentTitleEl = shadow.getElementById('consent-title');
   const consentDescEl = shadow.getElementById('consent-desc');
   const consentDetailsEl = shadow.getElementById('consent-details');
@@ -1008,7 +996,7 @@ export function mountOneTagUI({ runtime, manifest, network, onDownload }) {
       consentDescEl.textContent = description || '';
       consentDetailsEl.textContent = JSON.stringify(details ?? {}, null, 2);
       allowBtn.classList.toggle('danger', isDestructiveWrite);
-      consentIconEl.classList.toggle('danger', isDestructiveWrite);
+      consentHeadEl.classList.toggle('danger', isDestructiveWrite);
 
       modal.classList.add('open');
 
